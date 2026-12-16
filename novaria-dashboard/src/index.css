@@ -1,0 +1,233 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f4f6f9;
+  color: #1f2937;
+  padding: 24px;
+}
+
+.entete {
+  background: #1e3a5f;
+  color: #ffffff;
+  padding: 20px 24px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.entete h1 {
+  margin: 0 0 4px;
+}
+
+.entete p {
+  margin: 0;
+  opacity: 0.9;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  background: #ffffff;
+  border: 1px solid #dde3ea;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.stat-valeur {
+  margin: 0 0 4px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.stat-libelle {
+  margin: 0;
+  color: #4b5563;
+}
+
+.liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.carte {
+  background: #ffffff;
+  border: 1px solid #dde3ea;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.carte h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.categorie {
+  margin: 0 0 10px;
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.statut-nouveau {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.statut-en-cours {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.statut-resolu {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-urgent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge-normal {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+button {
+  background: #1e3a5f;
+  color: #ffffff;
+  border: 1px solid #1e3a5f;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+button.secondaire {
+  background: #ffffff;
+  color: #1e3a5f;
+}
+
+.resume {
+  color: #4b5563;
+  margin: 8px 0;
+}
+
+/* ==== Compléments du chapitre 2 : navigation et pages ==== */
+a {
+  color: #1d4ed8;
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #dde3ea;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 24px;
+}
+
+.menu a,
+.sous-menu a {
+  color: #1e3a5f;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+.menu a:hover,
+.sous-menu a:hover {
+  background: #e8eef6;
+}
+
+.menu a.active,
+.sous-menu a.active {
+  background: #1e3a5f;
+  color: #ffffff;
+}
+
+.menu-droite {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.sous-menu {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.pied {
+  margin-top: 32px;
+  color: #4b5563;
+  font-size: 14px;
+  text-align: center;
+}
+
+.encadre {
+  background: #ffffff;
+  border: 1px solid #dde3ea;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.encadre h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.encadre p {
+  margin: 0 0 8px;
+}
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+button.actif {
+  box-shadow: 0 0 0 2px #93b4de;
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.formulaire input {
+  padding: 8px 10px;
+  border: 1px solid #c5cdd8;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.detail {
+  max-width: 560px;
+}
