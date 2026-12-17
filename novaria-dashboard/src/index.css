@@ -231,3 +231,38 @@ button.actif {
 .detail {
   max-width: 560px;
 }
+
+
+/* ===== Compléments du chapitre 3 : chargement, erreur, formulaire d'ajout ===== */
+.chargement {
+  color: #4b5563;
+  font-style: italic;
+}
+
+.erreur {
+  background: #fdeaea;
+  border: 1px solid #e2a3a3;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.erreur p {
+  margin: 0 0 8px;
+}
+
+.formulaire-ajout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.formulaire-ajout input,
+.formulaire-ajout select {
+  padding: 8px 10px;
+  border: 1px solid #c5cdd8;
+  border-radius: 6px;
+  font-size: 15px;
+}

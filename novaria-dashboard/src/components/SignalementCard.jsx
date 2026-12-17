@@ -1,7 +1,12 @@
+import { memo } from 'react'
 import { Link } from 'react-router'
+import { useDispatch } from 'react-redux'
+import { prendreEnCharge, resoudre } from '../store/signalementsSlice.js'
 import BadgeStatut from './BadgeStatut.jsx'
 
 function SignalementCard({ signalement }) {
+  const dispatch = useDispatch()
+
   return (
     <article className="carte">
       <h2>{signalement.titre}</h2>
@@ -17,8 +22,25 @@ function SignalementCard({ signalement }) {
       <p>
         <Link to={`/signalements/${signalement.id}`}>Voir le détail</Link>
       </p>
+      <div className="actions">
+        <button
+          type="button"
+          disabled={signalement.statut !== 'Nouveau'}
+          onClick={() => dispatch(prendreEnCharge(signalement.id))}
+        >
+          Prendre en charge
+        </button>{' '}
+        <button
+          type="button"
+          className="secondaire"
+          disabled={signalement.statut !== 'En cours'}
+          onClick={() => dispatch(resoudre(signalement.id))}
+        >
+          Résoudre
+        </button>
+      </div>
     </article>
   )
 }
 
-export default SignalementCard
+export default memo(SignalementCard)
