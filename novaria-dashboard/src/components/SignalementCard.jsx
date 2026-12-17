@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { Link } from 'react-router'
 import { useDispatch } from 'react-redux'
-import { prendreEnCharge, resoudre } from '../store/signalementsSlice.js'
+import { changerStatut } from '../store/signalementsSlice.js'
 import BadgeStatut from './BadgeStatut.jsx'
 
 function SignalementCard({ signalement }) {
@@ -26,7 +26,9 @@ function SignalementCard({ signalement }) {
         <button
           type="button"
           disabled={signalement.statut !== 'Nouveau'}
-          onClick={() => dispatch(prendreEnCharge(signalement.id))}
+          onClick={() =>
+            dispatch(changerStatut({ id: signalement.id, statut: 'En cours' }))
+          }
         >
           Prendre en charge
         </button>{' '}
@@ -34,7 +36,9 @@ function SignalementCard({ signalement }) {
           type="button"
           className="secondaire"
           disabled={signalement.statut !== 'En cours'}
-          onClick={() => dispatch(resoudre(signalement.id))}
+          onClick={() =>
+            dispatch(changerStatut({ id: signalement.id, statut: 'Résolu' }))
+          }
         >
           Résoudre
         </button>

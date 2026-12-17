@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { chargerSignalements } from '../store/signalementsSlice.js'
 import {
+  selectErreurAction,
   selectErreurSignalements,
   selectSignalements,
   selectStatutSignalements,
@@ -14,6 +15,7 @@ function Signalements() {
   const signalements = useSelector(selectSignalements)
   const statut = useSelector(selectStatutSignalements)
   const erreur = useSelector(selectErreurSignalements)
+  const erreurAction = useSelector(selectErreurAction)
   const [statutChoisi, setStatutChoisi] = useState('Tous')
 
   if (statut === 'chargement') {
@@ -43,6 +45,11 @@ function Signalements() {
   return (
     <>
       <FiltreStatut statutChoisi={statutChoisi} onChoisir={setStatutChoisi} />
+      {erreurAction && (
+        <p className="erreur" role="alert">
+          {erreurAction}
+        </p>
+      )}
       <p className="resume" role="status">
         {signalementsAffiches.length} signalement(s) affiché(s)
       </p>
