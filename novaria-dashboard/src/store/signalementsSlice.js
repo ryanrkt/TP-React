@@ -1,11 +1,33 @@
-import { createSlice, createAsyncThunk, isAnyOf } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import * as service from '../services/signalementsService.js'
 import { deconnecter } from './authSlice.js'
+
+const DUREE_CACHE = 60 * 1000 // 60 secondes
+
+const etatInitial = {
+  liste: [],
+  statut: 'idle',
+  erreur: null,
+  erreurAction: null,
+  chargeeA: null,
+}
 
 export const chargerSignalements = createAsyncThunk(
   'signalements/charger',
   async () => {
     return await service.recupererSignalements()
+  },
+  {
+    condition: (options, { getState }) => {
+      const { statut, chargeeA } = getState().signalements
+      if (statut === 'chargement') {
+        return false // une requête est déjà en cours
+      }
+      const recent = chargeeA !== null && Date.now() - chargeeA < DUREE_CACHE
+      if (recent && !options?.forcer) {
+        return false // données récentes : on les réutilise
+      }
+    },
   },
 )
 
@@ -18,59 +40,58 @@ export const changerStatut = createAsyncThunk(
 
 export const creerSignalement = createAsyncThunk(
   'signalements/creer',
-  async (nouveauSignalement) => {
-    return await service.creerSignalement(nouveauSignalement)
+  async (signalement) => {
+    return await service.creerSignalement(signalement)
   },
 )
 
-const etatInitial = {
-  items: [],
-  statut: 'idle',
-  erreur: null,
-  erreurAction: null,
-}
-
-const signalementsSlice = createSlice({
+const slice = createSlice({
   name: 'signalements',
   initialState: etatInitial,
   reducers: {},
-  extraReducers(builder) {
+  extraReducers: (builder) => {
     builder
+      // Chargement
       .addCase(chargerSignalements.pending, (state) => {
         state.statut = 'chargement'
         state.erreur = null
+        state.erreurAction = null
       })
       .addCase(chargerSignalements.fulfilled, (state, action) => {
         state.statut = 'succes'
-        state.items = action.payload
+        state.liste = action.payload
+        state.chargeeA = Date.now()
       })
       .addCase(chargerSignalements.rejected, (state, action) => {
         state.statut = 'erreur'
         state.erreur = action.error.message
+        state.erreurAction = action.error.message
+      })
+      // Changement de statut
+      .addCase(changerStatut.pending, (state) => {
+        state.erreurAction = null
       })
       .addCase(changerStatut.fulfilled, (state, action) => {
-        const index = state.items.findIndex((s) => s.id === action.payload.id)
-        if (index !== -1) {
-          state.items[index] = action.payload
-        }
+        const modifie = action.payload
+        const index = state.liste.findIndex((s) => s.id === modifie.id)
+        if (index !== -1) state.liste[index] = modifie
+      })
+      .addCase(changerStatut.rejected, (state, action) => {
+        state.erreurAction = action.error.message
+      })
+      // Création
+      .addCase(creerSignalement.pending, (state) => {
+        state.erreurAction = null
       })
       .addCase(creerSignalement.fulfilled, (state, action) => {
-        state.items.unshift(action.payload)
+        state.liste.unshift(action.payload)
       })
+      .addCase(creerSignalement.rejected, (state, action) => {
+        state.erreurAction = action.error.message
+      })
+      // Déconnexion : remise à zéro
       .addCase(deconnecter, () => etatInitial)
-      .addMatcher(
-        isAnyOf(changerStatut.pending, creerSignalement.pending),
-        (state) => {
-          state.erreurAction = null
-        },
-      )
-      .addMatcher(
-        isAnyOf(changerStatut.rejected, creerSignalement.rejected),
-        (state, action) => {
-          state.erreurAction = action.error.message
-        },
-      )
   },
 })
 
-export default signalementsSlice.reducer
+export default slice.reducer

@@ -24,3 +24,13 @@ export const selectStatistiques = createSelector(
     urgents: items.filter((s) => s.urgent).length,
   }),
 )
+export const selectParCategorie = createSelector([selectSignalements], (liste) => {
+ const parCategorie = {}
+ for (const s of liste) {
+ parCategorie[s.categorie] = (parCategorie[s.categorie] ?? 0) + 1
+ }
+ return Object.entries(parCategorie).map(([categorie, total]) => ({
+ categorie,
+ total,
+ }))
+})
