@@ -1,12 +1,18 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useDispatch } from 'react-redux'
+import { connecter } from '../store/authSlice.js'
 
-function Connexion({ onConnexion }) {
+function Connexion() {
   const [nomSaisi, setNomSaisi] = useState('')
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
 
   function valider(event) {
     event.preventDefault()
     if (nomSaisi.trim() !== '') {
-      onConnexion(nomSaisi.trim())
+      dispatch(connecter(nomSaisi.trim()))
+      navigate('/')
     }
   }
 

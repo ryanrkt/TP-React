@@ -1,6 +1,18 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useNavigate } from 'react-router'
+import { useDispatch, useSelector } from 'react-redux'
+import { deconnecter } from '../store/authSlice.js'
+import { selectAgent } from '../store/selectors.js'
 
-function Layout({ agent, onDeconnexion }) {
+function Layout() {
+  const agent = useSelector(selectAgent)
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+  function gererDeconnexion() {
+    dispatch(deconnecter())
+    navigate('/connexion')
+  }
+
   return (
     <>
       <header className="entete">
@@ -11,10 +23,13 @@ function Layout({ agent, onDeconnexion }) {
         <NavLink to="/" end>
           Tableau de bord
         </NavLink>
-        <NavLink to="/signalements">Signalements</NavLink>
+        <NavLink to="/signalements" end>
+          Signalements
+        </NavLink>
+        <NavLink to="/signalements/nouveau">Nouveau signalement</NavLink>
         <span className="menu-droite">
           <span>Agent : {agent}</span>
-          <button type="button" className="secondaire" onClick={onDeconnexion}>
+          <button type="button" className="secondaire" onClick={gererDeconnexion}>
             Se déconnecter
           </button>
         </span>

@@ -1,12 +1,19 @@
 import { Link } from 'react-router'
-import { signalements } from '../data/signalements.js'
+import { useSelector } from 'react-redux'
+import { selectStatistiques, selectStatutSignalements } from '../store/selectors.js'
 import StatCard from '../components/StatCard.jsx'
 
 function TableauDeBord() {
-  const total = signalements.length
-  const nouveaux = signalements.filter((s) => s.statut === 'Nouveau').length
-  const enCours = signalements.filter((s) => s.statut === 'En cours').length
-  const urgents = signalements.filter((s) => s.urgent).length
+  const statut = useSelector(selectStatutSignalements)
+  const { total, nouveaux, enCours, resolus, urgents } = useSelector(selectStatistiques)
+
+  if (statut !== 'succes') {
+    return (
+      <p className="chargement" role="status">
+        Chargement...
+      </p>
+    )
+  }
 
   return (
     <>
@@ -16,6 +23,7 @@ function TableauDeBord() {
         <StatCard libelle="En cours" valeur={enCours} />
         <StatCard libelle="Urgents" valeur={urgents} />
       </div>
+      <p className="resume">Signalements résolus : {resolus}</p>
       <p>
         <Link to="/signalements">Voir tous les signalements</Link>
       </p>

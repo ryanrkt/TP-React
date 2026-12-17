@@ -1,11 +1,39 @@
-
 import { useState } from 'react'
-import { signalements } from '../data/signalements.js'
+import { useDispatch, useSelector } from 'react-redux'
+import { chargerSignalements } from '../store/signalementsSlice.js'
+import {
+  selectErreurSignalements,
+  selectSignalements,
+  selectStatutSignalements,
+} from '../store/selectors.js'
 import FiltreStatut from '../components/FiltreStatut.jsx'
 import SignalementCard from '../components/SignalementCard.jsx'
 
 function Signalements() {
+  const dispatch = useDispatch()
+  const signalements = useSelector(selectSignalements)
+  const statut = useSelector(selectStatutSignalements)
+  const erreur = useSelector(selectErreurSignalements)
   const [statutChoisi, setStatutChoisi] = useState('Tous')
+
+  if (statut === 'chargement') {
+    return (
+      <p className="chargement" role="status">
+        Chargement des signalements...
+      </p>
+    )
+  }
+
+  if (statut === 'erreur') {
+    return (
+      <div className="erreur" role="alert">
+        <p>Impossible de charger les signalements : {erreur}</p>
+        <button type="button" onClick={() => dispatch(chargerSignalements())}>
+          Réessayer
+        </button>
+      </div>
+    )
+  }
 
   const signalementsAffiches =
     statutChoisi === 'Tous'
