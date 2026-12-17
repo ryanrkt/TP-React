@@ -1,17 +1,31 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useDispatch } from 'react-redux'
-import { connecter } from '../store/authSlice.js'
+import { useDispatch, useSelector } from 'react-redux'
+import { seConnecter } from '../store/authSlice.js'
+import { chargerSignalements } from '../store/signalementsSlice.js'
+import {
+  selectErreurConnexion,
+  selectStatutConnexion,
+} from '../store/selectors.js'
 
 function Connexion() {
-  const [nomSaisi, setNomSaisi] = useState('')
+  const [nom, setNom] = useState('')
+  const [motDePasse, setMotDePasse] = useState('')
+  const statut = useSelector(selectStatutConnexion)
+  const erreur = useSelector(selectErreurConnexion)
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  function valider(event) {
+  async function valider(event) {
     event.preventDefault()
-    if (nomSaisi.trim() !== '') {
-      dispatch(connecter(nomSaisi.trim()))
+    if (nom.trim() === '') {
+      return
+    }
+    const resultat = await dispatch(
+      seConnecter({ nom: nom.trim(), motDePasse }),
+    )
+    if (seConnecter.fulfilled.match(resultat)) {
+      dispatch(chargerSignalements())
       navigate('/')
     }
   }
@@ -29,10 +43,27 @@ function Connexion() {
           <input
             id="agent"
             type="text"
-            value={nomSaisi}
-            onChange={(event) => setNomSaisi(event.target.value)}
+            value={nom}
+            onChange={(e) => setNom(e.target.value)}
           />
-          <button type="submit">Se connecter</button>
+
+          <label htmlFor="mot-de-passe">Mot de passe</label>
+          <input
+            id="mot-de-passe"
+            type="password"
+            value={motDePasse}
+            onChange={(e) => setMotDePasse(e.target.value)}
+          />
+
+          {erreur && (
+            <p className="erreur" role="alert">
+              {erreur}
+            </p>
+          )}
+
+          <button type="submit" disabled={statut === 'chargement'}>
+            Se connecter
+          </button>
         </form>
       </section>
     </>

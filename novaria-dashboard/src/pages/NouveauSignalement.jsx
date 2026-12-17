@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useDispatch } from 'react-redux'
-import { ajouter } from '../store/signalementsSlice.js'
+import { useDispatch, useSelector } from 'react-redux'
+import { creerSignalement } from '../store/signalementsSlice.js'
+import { selectErreurAction } from '../store/selectors.js'
 
 const quartiers = [
   'Centre-ville',
@@ -15,18 +16,31 @@ const quartiers = [
 function NouveauSignalement() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const erreurAction = useSelector(selectErreurAction)
 
   const [titre, setTitre] = useState('')
   const [quartier, setQuartier] = useState('Centre-ville')
   const [urgent, setUrgent] = useState(false)
 
-  function soumettre(event) {
+  async function soumettre(event) {
     event.preventDefault()
     if (titre.trim() === '') {
       return
     }
-    dispatch(ajouter(titre.trim(), quartier, urgent))
-    navigate('/signalements')
+    const resultat = await dispatch(
+      creerSignalement({
+        titre: titre.trim(),
+        categorie: 'Voirie',
+        quartier,
+        statut: 'Nouveau',
+        urgent,
+        photo: false,
+        description: `Signalement créé pour ${quartier} : ${titre.trim()}.`,
+      }),
+    )
+    if (creerSignalement.fulfilled.match(resultat)) {
+      navigate('/signalements')
+    }
   }
 
   return (
@@ -39,7 +53,6 @@ function NouveauSignalement() {
           type="text"
           value={titre}
           onChange={(e) => setTitre(e.target.value)}
-          placeholder="Ex : Fuite d'eau rue des Lilas"
         />
 
         <label htmlFor="quartier-signalement">Quartier</label>
@@ -63,6 +76,12 @@ function NouveauSignalement() {
           />{' '}
           Urgent
         </label>
+
+        {erreurAction && (
+          <p className="erreur" role="alert">
+            {erreurAction}
+          </p>
+        )}
 
         <button type="submit">Créer le signalement</button>
       </form>

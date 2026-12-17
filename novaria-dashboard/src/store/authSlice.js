@@ -1,19 +1,45 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import { connexion } from '../services/authService.js'
+
+export const seConnecter = createAsyncThunk(
+  'auth/connecter',
+  async ({ nom, motDePasse }) => {
+    return await connexion(nom, motDePasse)
+  },
+)
+
+const etatInitial = {
+  agent: '',
+  token: null,
+  statut: 'idle',
+  erreur: null,
+}
 
 const authSlice = createSlice({
   name: 'auth',
-  initialState: {
-    agent: '',
-  },
+  initialState: etatInitial,
   reducers: {
-    connecter(state, action) {
-      state.agent = action.payload
+    deconnecter() {
+      return etatInitial
     },
-    deconnecter(state) {
-      state.agent = ''
-    },
+  },
+  extraReducers(builder) {
+    builder
+      .addCase(seConnecter.pending, (state) => {
+        state.statut = 'chargement'
+        state.erreur = null
+      })
+      .addCase(seConnecter.fulfilled, (state, action) => {
+        state.statut = 'succes'
+        state.agent = action.payload.nom
+        state.token = action.payload.token
+      })
+      .addCase(seConnecter.rejected, (state, action) => {
+        state.statut = 'erreur'
+        state.erreur = action.error.message
+      })
   },
 })
 
-export const { connecter, deconnecter } = authSlice.actions
+export const { deconnecter } = authSlice.actions
 export default authSlice.reducer

@@ -3,11 +3,19 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { Provider } from 'react-redux'
 import { store } from './store/store.js'
+import { configurerApi } from './services/api.js'
+import { deconnecter } from './store/authSlice.js'
 import { chargerSignalements } from './store/signalementsSlice.js'
+import { selectConnecte, selectToken } from './store/selectors.js'
 import './index.css'
 import App from './App.jsx'
 
-if (store.getState().signalements.statut === 'idle') {
+configurerApi({
+  token: () => selectToken(store.getState()),
+  nonAuthentifie: () => store.dispatch(deconnecter()),
+})
+
+if (selectConnecte(store.getState())) {
   store.dispatch(chargerSignalements())
 }
 
